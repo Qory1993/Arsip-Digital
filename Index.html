@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Informasi Arsip - Subbag Program Satpol PP Kota Samarinda</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            praja: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            },
+            gold: {
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .loader {
+      border-top-color: #16a34a;
+      -webkit-animation: spinner 1.5s linear infinite;
+      animation: spinner 1.5s linear infinite;
+    }
+    @-webkit-keyframes spinner {
+      0% { -webkit-transform: rotate(0deg); }
+      100% { -webkit-transform: rotate(360deg); }
+    }
+    @keyframes spinner {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    body:not(.is-admin) .admin-only { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col">
+
+  <!-- ================= LOGIN OVERLAY ================= -->
+  <div id="login-overlay" class="fixed inset-0 z-[100] bg-gradient-to-br from-praja-950 via-praja-900 to-praja-800 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto flex items-center justify-center">
+          <img alt="Logo Satpol PP" class="satpol-pp-logo w-16 h-16 object-contain drop-shadow-md" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkxvZ28gU2F0cG9sIFBQIFBvbGlzaSBQYW1vbmcgUHJhamEgUHJhamEgV2liYXdhIDE5NTAiPgogIDxkZWZzPgogICAgPHBhdGggaWQ9InBwLWFyYy10b3AiIGQ9Ik0gMTEzLjUgMTc4IEEgODYuNSA4Ni41IDAgMSAxIDI4Ni41IDE3OCIgLz4KICAgIDxwYXRoIGlkPSJwcC1hcmMtYm90IiBkPSJNIDEzOCAzMTggUSAyMDAgMzM4IDI2MiAzMTgiIC8+CiAgICA8ZyBpZD0icHAtc3Bva2UiPgogICAgICA8cGF0aCBkPSJNIDE5NC41IDE3OCBMIDE5NC41IDcyIEMgMTk0LjUgNjggMTk3IDY3IDE5NyA2NCBDIDE5My41IDYwIDE5MyA1MCAyMDAgNDcgQyAyMDcgNTAgMjA2LjUgNjAgMjAzIDY0IEMgMjAzIDY3IDIwNS41IDY4IDIwNS41IDcyIEwgMjA1LjUgMTc4IFoiIGZpbGw9IiNmZmYyMDAiIHN0cm9rZT0iIzI2MjYyNiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgIDwvZz4KICAgIDxnIGlkPSJwcC1wZXRhbCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjAwIDE3OCBMIDE3OC44IDE0OC45IEMgMTY2IDEzNSAxNzggMTIyIDE5NCAxMjEgUSAxOTggMTIwIDIwMCAxMTYgUSAyMDIgMTIwIDIwNiAxMjEgQyAyMjIgMTIyIDIzNCAxMzUgMjIxLjIgMTQ4LjkgWiIgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjMjYyNjI2IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICA8bGluZSB4MT0iMjAwIiB5MT0iMTYzIiB4Mj0iMjAwIiB5Mj0iMTI4IiBzdHJva2U9IiMyNjI2MjYiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDwvZz4KICA8L2RlZnM+CgogIDwhLS0gUGVyaXNhaSBCZXJ0YWtpayAoSGl0YW0gLSBLdW5pbmcgLSBIaXRhbSAtIEJpcnUgUm95YWwpIC0tPgogIDxwYXRoIGQ9Ik0gMTA1IDE4IEwgMjk1IDE4IFEgMjk1IDY0IDM0NCA2NCBMIDM0NCAyNDYgQyAzNDQgMzM4IDI3MiAzOTggMjAwIDQyMiBDIDEyOCAzOTggNTYgMzM4IDU2IDI0NiBMIDU2IDY0IFEgMTA1IDY0IDEwNSAxOCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNjI2MjYiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz4KICA8cGF0aCBkPSJNIDEwNSAxOCBMIDI5NSAxOCBRIDI5NSA2NCAzNDQgNjQgTCAzNDQgMjQ2IEMgMzQ0IDMzOCAyNzIgMzk4IDIwMCA0MjIgQyAxMjggMzk4IDU2IDMzOCA1NiAyNDYgTCA1NiA2NCBRIDEwNSA2NCAxMDUgMTggWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmMjAwIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+CiAgPHBhdGggZD0iTSAxMDUgMTggTCAyOTUgMTggUSAyOTUgNjQgMzQ0IDY0IEwgMzQ0IDI0NiBDIDM0NCAzMzggMjcyIDM5OCAyMDAgNDIyIEMgMTI4IDM5OCA1NiAzMzggNTYgMjQ2IEwgNTYgNjQgUSAxMDUgNjQgMTA1IDE4IFoiIGZpbGw9IiMwMDBhZmYiIHN0cm9rZT0iIzI2MjYyNiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz4KCiAgPCEtLSBLZW11ZGkgS2FwYWwgKDggSmFyaS1qYXJpKSAtLT4KICA8Zz4KICAgIDx1c2UgaHJlZj0iI3BwLXNwb2tlIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1zcG9rZSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMjAwIDE3OCkiLz4KICAgIDx1c2UgaHJlZj0iI3BwLXNwb2tlIiB0cmFuc2Zvcm09InJvdGF0ZSg5MCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDEzNSAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDE4MCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDIyNSAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDI3MCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDMxNSAyMDAgMTc4KSIvPgogIDwvZz4KCiAgPCEtLSBDaW5jaW4gUHV0aWggQmVyYmluZ2thaSBNZXJhaCAtLT4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzgiIHI9IjkzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZTFjMjUiIHN0cm9rZS13aWR0aD0iMjYiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzgiIHI9IjkzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjEiLz4KCiAgPCEtLSBUZWtzIFBPTElTSSBQQU1PTkcgUFJBSkEgLS0+CiAgPHRleHQgZmlsbD0iI2VlMWMyNSIgZm9udC1mYW1pbHk9IidBcmlhbCBOYXJyb3cnLCAnUm9ib3RvIENvbmRlbnNlZCcsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iMC44Ij4KICAgIDx0ZXh0UGF0aCBocmVmPSIjcHAtYXJjLXRvcCIgc3RhcnRPZmZzZXQ9IjUwJSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UE9MSVNJIFBBTU9ORyBQUkFKQTwvdGV4dFBhdGg+CiAgPC90ZXh0PgoKICA8IS0tIEthcGFzIChLaXJpKSAtLT4KICA8cGF0aCBkPSJNIDEwOCAxNjggQSA5MyA5MyAwIDAgMCAyMTIgMjcwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Zz4KICAgIDxjaXJjbGUgY3g9IjEwOSIgY3k9IjE5NyIgcj0iNC4yIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDEwNSAxOTggUSAxMDkgMjAzIDExMyAxOTgiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjExNSIgY3k9IjIxNiIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDExMSAyMTcgUSAxMTUgMjIyIDExOSAyMTciIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjEyNSIgY3k9IjIzMyIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDEyMSAyMzQgUSAxMjUgMjM5IDEyOSAyMzQiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjEzOCIgY3k9IjI0NyIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDEzNCAyNDggUSAxMzggMjUzIDE0MiAyNDgiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjE1NCIgY3k9IjI1OSIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDE1MCAyNjAgUSAxNTQgMjY1IDE1OCAyNjAiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjE3MSIgY3k9IjI2NiIgcj0iNC4yIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDE2NyAyNjcgUSAxNzEgMjcyIDE3NSAyNjciIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjE4NyIgY3k9IjI3MCIgcj0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogICAgPHBhdGggZD0iTSAxODMgMjcxIFEgMTg3IDI3NSAxOTEgMjcxIiBmaWxsPSIjMTZhMzRhIi8+CiAgPC9nPgoKICA8IS0tIFBhZGkgKEthbmFuKSAtLT4KICA8cGF0aCBkPSJNIDI5MiAxNjggQSA5MyA5MyAwIDAgMSAxODggMjcwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNjI2MjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGcgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjMjYyNjI2IiBzdHJva2Utd2lkdGg9IjAuOSI+CiAgICA8ZWxsaXBzZSBjeD0iMjkxIiBjeT0iMTk3IiByeD0iMi42IiByeT0iNS41IiB0cmFuc2Zvcm09InJvdGF0ZSgxNCAyOTEgMTk3KSIvPgogICAgPGVsbGlwc2UgY3g9IjI4NyIgY3k9IjIxMCIgcng9IjIuNiIgcnk9IjUuNSIgdHJhbnNmb3JtPSJyb3RhdGUoMjQgMjg3IDIxMCkiLz4KICAgIDxlbGxpcHNlIGN4PSIyODIiIGN5PSIyMjIiIHJ4PSIyLjYiIHJ5PSI1LjUiIHRyYW5zZm9ybT0icm90YXRlKDM0IDI4MiAyMjIpIi8+CiAgICA8ZWxsaXBzZSBjeD0iMjc1IiBjeT0iMjMzIiByeD0iMi42IiByeT0iNS41IiB0cmFuc2Zvcm09InJvdGF0ZSg0MiAyNzUgMjMzKSIvPgogICAgPGVsbGlwc2UgY3g9IjI2NyIgY3k9IjI0MyIgcng9IjIuNiIgcnk9IjUuNSIgdHJhbnNmb3JtPSJyb3RhdGUoNTAgMjY3IDI0MykiLz4KICAgIDxlbGxpcHNlIGN4PSIyNTciIGN5PSIyNTEiIHJ4PSIyLjYiIHJ5PSI1LjUiIHRyYW5zZm9ybT0icm90YXRlKDU4IDI1NyAyNTEpIi8+CiAgICA8ZWxsaXBzZSBjeD0iMjQ3IiBjeT0iMjU5IiByeD0iMi42IiByeT0iNS41IiB0cmFuc2Zvcm09InJvdGF0ZSg2NiAyNDcgMjU5KSIvPgogICAgPGVsbGlwc2UgY3g9IjIzNSIgY3k9IjI2NCIgcng9IjIuNSIgcnk9IjUuMiIgdHJhbnNmb3JtPSJyb3RhdGUoNzQgMjM1IDI2NCkiLz4KICAgIDxlbGxpcHNlIGN4PSIyMjIiIGN5PSIyNjgiIHJ4PSIyLjUiIHJ5PSI1LjIiIHRyYW5zZm9ybT0icm90YXRlKDgyIDIyMiAyNjgpIi8+CiAgICA8ZWxsaXBzZSBjeD0iMjExIiBjeT0iMjcwIiByeD0iMi4zIiByeT0iNC44IiB0cmFuc2Zvcm09InJvdGF0ZSg4OCAyMTEgMjcwKSIvPgogIDwvZz4KCiAgPCEtLSBJa2F0YW4gSGlqYXUgUGFkaSAmIEthcGFzIC0tPgogIDxnIGZpbGw9IiMxNmEzNGEiPgogICAgPHJlY3QgeD0iMTkzIiB5PSIyNjUiIHdpZHRoPSIyLjIiIGhlaWdodD0iMTEiIHJ4PSIxIi8+CiAgICA8cmVjdCB4PSIxOTYuNSIgeT0iMjY1IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjExIiByeD0iMSIvPgogICAgPHJlY3QgeD0iMjAwIiB5PSIyNjUiIHdpZHRoPSIyLjIiIGhlaWdodD0iMTEiIHJ4PSIxIi8+CiAgICA8cmVjdCB4PSIyMDMuNSIgeT0iMjY1IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjExIiByeD0iMSIvPgogICAgPHJlY3QgeD0iMjA3IiB5PSIyNjUiIHdpZHRoPSIyLjIiIGhlaWdodD0iMTEiIHJ4PSIxIi8+CiAgPC9nPgoKICA8IS0tIEJ1bmdhIE1lbGF0aSBLdW5pbmcgKDUgS2Vsb3BhaykgLS0+CiAgPGc+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtcGV0YWwiIHRyYW5zZm9ybT0icm90YXRlKDcyIDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0IDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMjE2IDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMjg4IDIwMCAxNzgpIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjE3OCIgcj0iMTUiIGZpbGw9IiNmZmYyMDAiIHN0cm9rZT0iIzI2MjYyNiIgc3Ryb2tlLXdpZHRoPSIyLjYiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzgiIHI9IjguMiIgZmlsbD0iIzI2MjYyNiIvPgoKICA8IS0tIFBpdGEgS3VuaW5nIFBSQUpBIFdJQkFXQSAtLT4KICA8cGF0aCBkPSJNIDE0MiAzMDEgQyAxMTUgMjk0IDkyIDI3OCA3OCAyNjQgTCA5MyAyODMgTCA3MCAyODYgQyA4OCAzMDYgMTEyIDMyMiAxMzggMzMxIFoiIGZpbGw9IiNmZmYyMDAiIHN0cm9rZT0iI2VlMWMyNSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNIDI1OCAzMDEgQyAyODUgMjk0IDMwOCAyNzggMzIyIDI2NCBMIDMwNyAyODMgTCAzMzAgMjg2IEMgMzEyIDMwNiAyODggMzIyIDI2MiAzMzEgWiIgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjZWUxYzI1IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0gMTM0IDI5NCBRIDIwMCAzMTQgMjY2IDI5NCBMIDI2MCAzMzAgUSAyMDAgMzUwIDE0MCAzMzAgWiIgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjZWUxYzI1IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDx0ZXh0IGZpbGw9IiNlZTFjMjUiIGZvbnQtZmFtaWx5PSJJbXBhY3QsICdBcmlhbCBCbGFjaycsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iOTAwIiBsZXR0ZXItc3BhY2luZz0iMC44Ij4KICAgIDx0ZXh0UGF0aCBocmVmPSIjcHAtYXJjLWJvdCIgc3RhcnRPZmZzZXQ9IjUwJSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UFJBSkEgV0lCQVdBPC90ZXh0UGF0aD4KICA8L3RleHQ+CgogIDwhLS0gVGFodW4gMTk1MCAtLT4KICA8dGV4dCB4PSIyMDAiIHk9IjM4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmMDAwMCIgZm9udC1mYW1pbHk9IkltcGFjdCwgJ0FyaWFsIEJsYWNrJywgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSI5MDAiIGxldHRlci1zcGFjaW5nPSIxIj4xOTUwPC90ZXh0Pgo8L3N2Zz4K" />
+        </div>
+        <h1 class="text-lg font-extrabold text-slate-800 leading-tight">E-Arsip Sub Bagian Program</h1>
+        <p class="text-xs text-slate-500">Satpol PP Kota Samarinda &mdash; silakan masuk</p>
+      </div>
+      <form onsubmit="submitLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
+          <input id="login-username" type="text" autocomplete="username" autocapitalize="none" required class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" autocomplete="current-password" required class="w-full px-3 py-2.5 pr-10 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button type="button" onclick="toggleLoginPwd()" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600" tabindex="-1"><i class="fa-solid fa-eye" id="login-eye"></i></button>
+          </div>
+        </div>
+        <div id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+        <button id="btn-login" type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl font-bold text-sm shadow flex items-center justify-center space-x-2 transition">
+          <i class="fa-solid fa-right-to-bracket"></i><span>Masuk</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOP HEADER / NAVBAR -->
+  <header class="bg-gradient-to-r from-praja-900 via-praja-800 to-praja-950 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo & Branding -->
+        <div class="flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur border border-white/20 p-1 flex items-center justify-center shadow-inner">
+            <img alt="Logo Satpol PP" class="satpol-pp-logo w-10 h-10 object-contain drop-shadow" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkxvZ28gU2F0cG9sIFBQIFBvbGlzaSBQYW1vbmcgUHJhamEgUHJhamEgV2liYXdhIDE5NTAiPgogIDxkZWZzPgogICAgPHBhdGggaWQ9InBwLWFyYy10b3AiIGQ9Ik0gMTEzLjUgMTc4IEEgODYuNSA4Ni41IDAgMSAxIDI4Ni41IDE3OCIgLz4KICAgIDxwYXRoIGlkPSJwcC1hcmMtYm90IiBkPSJNIDEzOCAzMTggUSAyMDAgMzM4IDI2MiAzMTgiIC8+CiAgICA8ZyBpZD0icHAtc3Bva2UiPgogICAgICA8cGF0aCBkPSJNIDE5NC41IDE3OCBMIDE5NC41IDcyIEMgMTk0LjUgNjggMTk3IDY3IDE5NyA2NCBDIDE5My41IDYwIDE5MyA1MCAyMDAgNDcgQyAyMDcgNTAgMjA2LjUgNjAgMjAzIDY0IEMgMjAzIDY3IDIwNS41IDY4IDIwNS41IDcyIEwgMjA1LjUgMTc4IFoiIGZpbGw9IiNmZmYyMDAiIHN0cm9rZT0iIzI2MjYyNiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgIDwvZz4KICAgIDxnIGlkPSJwcC1wZXRhbCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjAwIDE3OCBMIDE3OC44IDE0OC45IEMgMTY2IDEzNSAxNzggMTIyIDE5NCAxMjEgUSAxOTggMTIwIDIwMCAxMTYgUSAyMDIgMTIwIDIwNiAxMjEgQyAyMjIgMTIyIDIzNCAxMzUgMjIxLjIgMTQ4LjkgWiIgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjMjYyNjI2IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgICA8bGluZSB4MT0iMjAwIiB5MT0iMTYzIiB4Mj0iMjAwIiB5Mj0iMTI4IiBzdHJva2U9IiMyNjI2MjYiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDwvZz4KICA8L2RlZnM+CgogIDwhLS0gUGVyaXNhaSBCZXJ0YWtpayAoSGl0YW0gLSBLdW5pbmcgLSBIaXRhbSAtIEJpcnUgUm95YWwpIC0tPgogIDxwYXRoIGQ9Ik0gMTA1IDE4IEwgMjk1IDE4IFEgMjk1IDY0IDM0NCA2NCBMIDM0NCAyNDYgQyAzNDQgMzM4IDI3MiAzOTggMjAwIDQyMiBDIDEyOCAzOTggNTYgMzM4IDU2IDI0NiBMIDU2IDY0IFEgMTA1IDY0IDEwNSAxOCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNjI2MjYiIHN0cm9rZS13aWR0aD0iMjAiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz4KICA8cGF0aCBkPSJNIDEwNSAxOCBMIDI5NSAxOCBRIDI5NSA2NCAzNDQgNjQgTCAzNDQgMjQ2IEMgMzQ0IDMzOCAyNzIgMzk4IDIwMCA0MjIgQyAxMjggMzk4IDU2IDMzOCA1NiAyNDYgTCA1NiA2NCBRIDEwNSA2NCAxMDUgMTggWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmMjAwIiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+CiAgPHBhdGggZD0iTSAxMDUgMTggTCAyOTUgMTggUSAyOTUgNjQgMzQ0IDY0IEwgMzQ0IDI0NiBDIDM0NCAzMzggMjcyIDM5OCAyMDAgNDIyIEMgMTI4IDM5OCA1NiAzMzggNTYgMjQ2IEwgNTYgNjQgUSAxMDUgNjQgMTA1IDE4IFoiIGZpbGw9IiMwMDBhZmYiIHN0cm9rZT0iIzI2MjYyNiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz4KCiAgPCEtLSBLZW11ZGkgS2FwYWwgKDggSmFyaS1qYXJpKSAtLT4KICA8Zz4KICAgIDx1c2UgaHJlZj0iI3BwLXNwb2tlIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1zcG9rZSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMjAwIDE3OCkiLz4KICAgIDx1c2UgaHJlZj0iI3BwLXNwb2tlIiB0cmFuc2Zvcm09InJvdGF0ZSg5MCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDEzNSAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDE4MCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDIyNSAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDI3MCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtc3Bva2UiIHRyYW5zZm9ybT0icm90YXRlKDMxNSAyMDAgMTc4KSIvPgogIDwvZz4KCiAgPCEtLSBDaW5jaW4gUHV0aWggQmVyYmluZ2thaSBNZXJhaCAtLT4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzgiIHI9IjkzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlZTFjMjUiIHN0cm9rZS13aWR0aD0iMjYiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzgiIHI9IjkzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMjEiLz4KCiAgPCEtLSBUZWtzIFBPTElTSSBQQU1PTkcgUFJBSkEgLS0+CiAgPHRleHQgZmlsbD0iI2VlMWMyNSIgZm9udC1mYW1pbHk9IidBcmlhbCBOYXJyb3cnLCAnUm9ib3RvIENvbmRlbnNlZCcsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iMC44Ij4KICAgIDx0ZXh0UGF0aCBocmVmPSIjcHAtYXJjLXRvcCIgc3RhcnRPZmZzZXQ9IjUwJSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UE9MSVNJIFBBTU9ORyBQUkFKQTwvdGV4dFBhdGg+CiAgPC90ZXh0PgoKICA8IS0tIEthcGFzIChLaXJpKSAtLT4KICA8cGF0aCBkPSJNIDEwOCAxNjggQSA5MyA5MyAwIDAgMCAyMTIgMjcwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Zz4KICAgIDxjaXJjbGUgY3g9IjEwOSIgY3k9IjE5NyIgcj0iNC4yIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDEwNSAxOTggUSAxMDkgMjAzIDExMyAxOTgiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjExNSIgY3k9IjIxNiIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDExMSAyMTcgUSAxMTUgMjIyIDExOSAyMTciIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjEyNSIgY3k9IjIzMyIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDEyMSAyMzQgUSAxMjUgMjM5IDEyOSAyMzQiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjEzOCIgY3k9IjI0NyIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDEzNCAyNDggUSAxMzggMjUzIDE0MiAyNDgiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjE1NCIgY3k9IjI1OSIgcj0iNC4zIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDE1MCAyNjAgUSAxNTQgMjY1IDE1OCAyNjAiIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjE3MSIgY3k9IjI2NiIgcj0iNC4yIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICA8cGF0aCBkPSJNIDE2NyAyNjcgUSAxNzEgMjcyIDE3NSAyNjciIGZpbGw9IiMxNmEzNGEiLz4KICAgIDxjaXJjbGUgY3g9IjE4NyIgY3k9IjI3MCIgcj0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogICAgPHBhdGggZD0iTSAxODMgMjcxIFEgMTg3IDI3NSAxOTEgMjcxIiBmaWxsPSIjMTZhMzRhIi8+CiAgPC9nPgoKICA8IS0tIFBhZGkgKEthbmFuKSAtLT4KICA8cGF0aCBkPSJNIDI5MiAxNjggQSA5MyA5MyAwIDAgMSAxODggMjcwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNjI2MjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGcgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjMjYyNjI2IiBzdHJva2Utd2lkdGg9IjAuOSI+CiAgICA8ZWxsaXBzZSBjeD0iMjkxIiBjeT0iMTk3IiByeD0iMi42IiByeT0iNS41IiB0cmFuc2Zvcm09InJvdGF0ZSgxNCAyOTEgMTk3KSIvPgogICAgPGVsbGlwc2UgY3g9IjI4NyIgY3k9IjIxMCIgcng9IjIuNiIgcnk9IjUuNSIgdHJhbnNmb3JtPSJyb3RhdGUoMjQgMjg3IDIxMCkiLz4KICAgIDxlbGxpcHNlIGN4PSIyODIiIGN5PSIyMjIiIHJ4PSIyLjYiIHJ5PSI1LjUiIHRyYW5zZm9ybT0icm90YXRlKDM0IDI4MiAyMjIpIi8+CiAgICA8ZWxsaXBzZSBjeD0iMjc1IiBjeT0iMjMzIiByeD0iMi42IiByeT0iNS41IiB0cmFuc2Zvcm09InJvdGF0ZSg0MiAyNzUgMjMzKSIvPgogICAgPGVsbGlwc2UgY3g9IjI2NyIgY3k9IjI0MyIgcng9IjIuNiIgcnk9IjUuNSIgdHJhbnNmb3JtPSJyb3RhdGUoNTAgMjY3IDI0MykiLz4KICAgIDxlbGxpcHNlIGN4PSIyNTciIGN5PSIyNTEiIHJ4PSIyLjYiIHJ5PSI1LjUiIHRyYW5zZm9ybT0icm90YXRlKDU4IDI1NyAyNTEpIi8+CiAgICA8ZWxsaXBzZSBjeD0iMjQ3IiBjeT0iMjU5IiByeD0iMi42IiByeT0iNS41IiB0cmFuc2Zvcm09InJvdGF0ZSg2NiAyNDcgMjU5KSIvPgogICAgPGVsbGlwc2UgY3g9IjIzNSIgY3k9IjI2NCIgcng9IjIuNSIgcnk9IjUuMiIgdHJhbnNmb3JtPSJyb3RhdGUoNzQgMjM1IDI2NCkiLz4KICAgIDxlbGxpcHNlIGN4PSIyMjIiIGN5PSIyNjgiIHJ4PSIyLjUiIHJ5PSI1LjIiIHRyYW5zZm9ybT0icm90YXRlKDgyIDIyMiAyNjgpIi8+CiAgICA8ZWxsaXBzZSBjeD0iMjExIiBjeT0iMjcwIiByeD0iMi4zIiByeT0iNC44IiB0cmFuc2Zvcm09InJvdGF0ZSg4OCAyMTEgMjcwKSIvPgogIDwvZz4KCiAgPCEtLSBJa2F0YW4gSGlqYXUgUGFkaSAmIEthcGFzIC0tPgogIDxnIGZpbGw9IiMxNmEzNGEiPgogICAgPHJlY3QgeD0iMTkzIiB5PSIyNjUiIHdpZHRoPSIyLjIiIGhlaWdodD0iMTEiIHJ4PSIxIi8+CiAgICA8cmVjdCB4PSIxOTYuNSIgeT0iMjY1IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjExIiByeD0iMSIvPgogICAgPHJlY3QgeD0iMjAwIiB5PSIyNjUiIHdpZHRoPSIyLjIiIGhlaWdodD0iMTEiIHJ4PSIxIi8+CiAgICA8cmVjdCB4PSIyMDMuNSIgeT0iMjY1IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjExIiByeD0iMSIvPgogICAgPHJlY3QgeD0iMjA3IiB5PSIyNjUiIHdpZHRoPSIyLjIiIGhlaWdodD0iMTEiIHJ4PSIxIi8+CiAgPC9nPgoKICA8IS0tIEJ1bmdhIE1lbGF0aSBLdW5pbmcgKDUgS2Vsb3BhaykgLS0+CiAgPGc+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMCAyMDAgMTc4KSIvPgogICAgPHVzZSBocmVmPSIjcHAtcGV0YWwiIHRyYW5zZm9ybT0icm90YXRlKDcyIDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0IDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMjE2IDIwMCAxNzgpIi8+CiAgICA8dXNlIGhyZWY9IiNwcC1wZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMjg4IDIwMCAxNzgpIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjE3OCIgcj0iMTUiIGZpbGw9IiNmZmYyMDAiIHN0cm9rZT0iIzI2MjYyNiIgc3Ryb2tlLXdpZHRoPSIyLjYiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNzgiIHI9IjguMiIgZmlsbD0iIzI2MjYyNiIvPgoKICA8IS0tIFBpdGEgS3VuaW5nIFBSQUpBIFdJQkFXQSAtLT4KICA8cGF0aCBkPSJNIDE0MiAzMDEgQyAxMTUgMjk0IDkyIDI3OCA3OCAyNjQgTCA5MyAyODMgTCA3MCAyODYgQyA4OCAzMDYgMTEyIDMyMiAxMzggMzMxIFoiIGZpbGw9IiNmZmYyMDAiIHN0cm9rZT0iI2VlMWMyNSIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNIDI1OCAzMDEgQyAyODUgMjk0IDMwOCAyNzggMzIyIDI2NCBMIDMwNyAyODMgTCAzMzAgMjg2IEMgMzEyIDMwNiAyODggMzIyIDI2MiAzMzEgWiIgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjZWUxYzI1IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0gMTM0IDI5NCBRIDIwMCAzMTQgMjY2IDI5NCBMIDI2MCAzMzAgUSAyMDAgMzUwIDE0MCAzMzAgWiIgZmlsbD0iI2ZmZjIwMCIgc3Ryb2tlPSIjZWUxYzI1IiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDx0ZXh0IGZpbGw9IiNlZTFjMjUiIGZvbnQtZmFtaWx5PSJJbXBhY3QsICdBcmlhbCBCbGFjaycsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iOTAwIiBsZXR0ZXItc3BhY2luZz0iMC44Ij4KICAgIDx0ZXh0UGF0aCBocmVmPSIjcHAtYXJjLWJvdCIgc3RhcnRPZmZzZXQ9IjUwJSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UFJBSkEgV0lCQVdBPC90ZXh0UGF0aD4KICA8L3RleHQ+CgogIDwhLS0gVGFodW4gMTk1MCAtLT4KICA8dGV4dCB4PSIyMDAiIHk9IjM4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmMDAwMCIgZm9udC1mYW1pbHk9IkltcGFjdCwgJ0FyaWFsIEJsYWNrJywgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSI5MDAiIGxldHRlci1zcGFjaW5nPSIxIj4xOTUwPC90ZXh0Pgo8L3N2Zz4K" />
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold tracking-widest uppercase bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded border border-amber-400/30">E-ARSIP RESMI</span>
+              <span class="text-xs text-slate-300">Kota Samarinda</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+              Sub Bagian Program <span class="text-amber-400 font-light">| Satpol PP</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Quick Info / User Badge -->
+        <div class="hidden md:flex items-center space-x-3">
+          <div class="text-right">
+            <div class="text-xs font-semibold text-slate-300">Sistem Informasi Pengarsipan</div>
+            <div class="text-sm font-bold text-amber-400" id="currentDateDisplay">-</div>
+          </div>
+          <div class="text-right border-l border-white/20 pl-3">
+            <div class="text-sm font-bold text-white leading-tight" id="header-user-name">-</div>
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold" id="header-user-role">-</div>
+          </div>
+          <button onclick="doLogout()" title="Keluar" class="w-10 h-10 rounded-full bg-emerald-700/50 hover:bg-red-600/70 border border-emerald-500/50 flex items-center justify-center text-white transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="flex space-x-1 sm:space-x-2 border-t border-emerald-700/40 overflow-x-auto py-2 text-sm font-medium scrollbar-none">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-lg flex items-center space-x-2 transition bg-white/20 text-white font-semibold">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchTab('surat-masuk')" id="tab-surat-masuk" class="tab-btn px-4 py-2 rounded-lg flex items-center space-x-2 transition hover:bg-white/10 text-slate-200">
+          <i class="fa-solid fa-inbox"></i>
+          <span>Surat Masuk</span>
+        </button>
+        <button onclick="switchTab('surat-keluar')" id="tab-surat-keluar" class="tab-btn px-4 py-2 rounded-lg flex items-center space-x-2 transition hover:bg-white/10 text-slate-200">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Surat Keluar</span>
+        </button>
+        <button onclick="switchTab('dokumen-program')" id="tab-dokumen-program" class="tab-btn px-4 py-2 rounded-lg flex items-center space-x-2 transition hover:bg-white/10 text-slate-200">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span>Dokumen Program</span>
+        </button>
+        <button onclick="switchTab('pencarian')" id="tab-pencarian" class="tab-btn px-4 py-2 rounded-lg flex items-center space-x-2 transition hover:bg-white/10 text-slate-200">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Pencarian Cepat</span>
+        </button>
+        <button onclick="switchTab('pengaturan')" id="tab-pengaturan" class="tab-btn px-4 py-2 rounded-lg flex items-center space-x-2 transition hover:bg-white/10 text-slate-200 ml-auto">
+          <i class="fa-solid fa-gear"></i>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================= SECTION: DASHBOARD ================= -->
+    <section id="section-dashboard" class="space-y-6">
+      
+      <!-- Welcome Banner -->
+      <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <span class="bg-amber-400 text-praja-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Selamat Datang</span>
+          <h2 class="text-2xl font-bold mt-2">Pusat Arsip Digital Sub Bagian Program</h2>
+          <p class="text-slate-200 text-sm mt-1 max-w-2xl">
+            Sistem pengarsipan online terintegrasi untuk surat dinas masuk, surat dinas keluar, serta dokumen perencanaan (DPA, Renja, Renstra, LAKIP) Satuan Polisi Pamong Praja Kota Samarinda.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+          <button onclick="openModalSuratMasuk()" class="bg-white text-emerald-800 hover:bg-emerald-50 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow flex items-center space-x-2 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>+ Surat Masuk</span>
+          </button>
+          <button onclick="openModalSuratKeluar()" class="bg-amber-400 text-slate-900 hover:bg-amber-300 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow flex items-center space-x-2 transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>+ Surat Keluar</span>
+          </button>
+          <button onclick="openModalDokumenProgram()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow flex items-center space-x-2 transition">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <span>+ Dokumen Program</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Total Surat Masuk -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Surat Masuk</p>
+            <h3 class="text-3xl font-extrabold text-blue-600 mt-1" id="stat-masuk">0</h3>
+            <span class="text-xs text-slate-500">Berkas Diarsipkan</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-inbox"></i>
+          </div>
+        </div>
+
+        <!-- Total Surat Keluar -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Surat Keluar</p>
+            <h3 class="text-3xl font-extrabold text-red-600 mt-1" id="stat-keluar">0</h3>
+            <span class="text-xs text-slate-500">Berkas Diarsipkan</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-paper-plane"></i>
+          </div>
+        </div>
+
+        <!-- Total Dokumen Program -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Dokumen Program</p>
+            <h3 class="text-3xl font-extrabold text-emerald-600 mt-1" id="stat-program">0</h3>
+            <span class="text-xs text-slate-500">DPA, Renja, LAKIP, dll</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
+        </div>
+
+        <!-- Total Keseluruhan -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Seluruh Arsip</p>
+            <h3 class="text-3xl font-extrabold text-purple-600 mt-1" id="stat-total">0</h3>
+            <span class="text-xs text-slate-500">Tersimpan di Google Drive</span>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-database"></i>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Recent Archives Section -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
+            <h3 class="text-base font-bold text-slate-800">Aktivitas Arsip Terbaru</h3>
+          </div>
+          <button onclick="loadDashboard()" class="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center space-x-1">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
+        <div class="divide-y divide-slate-100" id="recent-activities-list">
+          <div class="p-8 text-center text-slate-400">
+            <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-emerald-600"></i>
+            <p class="text-sm">Memuat data aktivitas terbaru...</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= SECTION: SURAT MASUK ================= -->
+    <section id="section-surat-masuk" class="hidden space-y-4">
+      
+      <!-- Toolbar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+            <span>Buku Arsip Surat Masuk</span>
+          </h2>
+          <p class="text-xs text-slate-500">Kelola dan telusuri surat masuk Sub Bagian Program Satpol PP</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <!-- Filter Search -->
+          <div class="relative flex-1 md:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="search-sm" onkeyup="filterTable('table-sm', this.value)" placeholder="Cari No. Surat / Asal..." class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <button onclick="loadSuratMasuk()" class="p-2 border border-slate-300 hover:bg-slate-50 rounded-xl text-slate-600 transition" title="Refresh">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button onclick="openModalSuratMasuk()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center space-x-2 shadow transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Surat Masuk</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table id="table-sm" class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 uppercase text-xs font-bold border-b border-slate-200">
+              <th class="p-4">No. Agenda</th>
+              <th class="p-4">No. Surat & Tanggal</th>
+              <th class="p-4">Asal / Pengirim</th>
+              <th class="p-4">Perihal</th>
+              <th class="p-4">Sifat</th>
+              <th class="p-4 text-center">Berkas PDF</th>
+              <th class="p-4 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-sm" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="7" class="p-8 text-center text-slate-400">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-blue-600"></i>
+                <p>Memuat data surat masuk...</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ================= SECTION: SURAT KELUAR ================= -->
+    <section id="section-surat-keluar" class="hidden space-y-4">
+      
+      <!-- Toolbar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span>
+            <span>Buku Arsip Surat Keluar</span>
+          </h2>
+          <p class="text-xs text-slate-500">Kelola dan telusuri surat keluar Sub Bagian Program Satpol PP</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <!-- Filter Search -->
+          <div class="relative flex-1 md:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="search-sk" onkeyup="filterTable('table-sk', this.value)" placeholder="Cari No. Surat / Tujuan..." class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+          </div>
+          <button onclick="loadSuratKeluar()" class="p-2 border border-slate-300 hover:bg-slate-50 rounded-xl text-slate-600 transition" title="Refresh">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button onclick="openModalSuratKeluar()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center space-x-2 shadow transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Surat Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table id="table-sk" class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 uppercase text-xs font-bold border-b border-slate-200">
+              <th class="p-4">No. Agenda</th>
+              <th class="p-4">No. Surat & Tanggal</th>
+              <th class="p-4">Tujuan Surat</th>
+              <th class="p-4">Perihal</th>
+              <th class="p-4">Klasifikasi</th>
+              <th class="p-4 text-center">Berkas PDF</th>
+              <th class="p-4 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-sk" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="7" class="p-8 text-center text-slate-400">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-red-600"></i>
+                <p>Memuat data surat keluar...</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ================= SECTION: DOKUMEN PROGRAM ================= -->
+    <section id="section-dokumen-program" class="hidden space-y-4">
+      
+      <!-- Toolbar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+            <span>Arsip Dokumen Perencanaan & Kinerja</span>
+          </h2>
+          <p class="text-xs text-slate-500">DPA, RKA, Renja, Renstra, LAKIP, LKPJ, LPPD, dan Laporan Evaluasi</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <!-- Filter Search -->
+          <div class="relative flex-1 md:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="search-prg" onkeyup="filterTable('table-prg', this.value)" placeholder="Cari Judul / Kategori..." class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <button onclick="loadDokumenProgram()" class="p-2 border border-slate-300 hover:bg-slate-50 rounded-xl text-slate-600 transition" title="Refresh">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button onclick="openModalDokumenProgram()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center space-x-2 shadow transition">
+            <i class="fa-solid fa-plus"></i>
+            <span>Upload Dokumen Program</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Container -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table id="table-prg" class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 uppercase text-xs font-bold border-b border-slate-200">
+              <th class="p-4">Jenis Dokumen</th>
+              <th class="p-4">Tahun Anggaran</th>
+              <th class="p-4">Nama / Judul Dokumen</th>
+              <th class="p-4">Keterangan</th>
+              <th class="p-4">Waktu Diarsipkan</th>
+              <th class="p-4 text-center">Berkas PDF</th>
+              <th class="p-4 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-prg" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="7" class="p-8 text-center text-slate-400">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-emerald-600"></i>
+                <p>Memuat data dokumen program...</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ================= SECTION: PENCARIAN CEPAT ================= -->
+    <section id="section-pencarian" class="hidden space-y-6">
+      
+      <!-- Big Search Card -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm text-center max-w-3xl mx-auto">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl mx-auto mb-3">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800">Pencarian Cepat Arsip Terpadu</h2>
+        <p class="text-slate-500 text-sm mt-1 max-w-lg mx-auto">
+          Cari nomor surat, perihal, instansi pengirim, tujuan, atau nama dokumen program secara instan di seluruh basis data.
+        </p>
+
+        <form onsubmit="handleGlobalSearch(event)" class="mt-6 flex flex-col sm:flex-row gap-2 max-w-xl mx-auto">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-search absolute left-4 top-3.5 text-slate-400"></i>
+            <input type="text" id="global-search-input" placeholder="Masukkan kata kunci pencarian..." class="w-full pl-11 pr-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 shadow-sm" required>
+          </div>
+          <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-xl font-bold text-sm shadow flex items-center justify-center space-x-2 transition">
+            <span>Cari Arsip</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Search Results Area -->
+      <div id="search-results-container" class="space-y-3">
+        <!-- Hasil pencarian akan muncul di sini -->
+      </div>
+
+    </section>
+
+    <!-- ================= SECTION: PENGATURAN & SETUP ================= -->
+    <section id="section-pengaturan" class="hidden space-y-6">
+      <div class="max-w-2xl mx-auto bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-xl font-bold text-slate-800 flex items-center space-x-2">
+            <i class="fa-solid fa-sliders text-emerald-600"></i>
+            <span>Pengaturan & Inisialisasi Sistem</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Konfigurasi database Google Spreadsheet dan Google Drive</p>
+        </div>
+
+        <div class="admin-only bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 space-y-2">
+          <div class="font-bold flex items-center space-x-2">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Petunjuk Awal:</span>
+          </div>
+          <p>Jika ini pertama kali aplikasi digunakan, klik tombol inisialisasi di bawah untuk membuat sheet database dan folder Google Drive secara otomatis.</p>
+        </div>
+
+        <div class="admin-only space-y-4">
+          <button onclick="runSetup()" id="btn-setup" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3 px-4 rounded-xl font-bold text-sm shadow flex items-center justify-center space-x-2 transition">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Jalankan Inisialisasi Database & Folder Drive</span>
+          </button>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-1">
+          <p><strong>Aplikasi:</strong> Sistem Informasi Arsip Sub Bagian Program</p>
+          <p><strong>Instansi:</strong> Satuan Polisi Pamong Praja Kota Samarinda</p>
+          <p><strong>Versi:</strong> 1.0 (Google Apps Script Production)</p>
+        </div>
+      </div>
+
+      <!-- AKUN SAYA -->
+      <div class="max-w-2xl mx-auto bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
+            <i class="fa-solid fa-circle-user text-emerald-600"></i><span>Akun Saya</span>
+          </h2>
+        </div>
+        <div class="text-sm text-slate-600 space-y-1">
+          <p><strong>Nama:</strong> <span id="akun-nama">-</span></p>
+          <p><strong>Username:</strong> <span id="akun-username">-</span></p>
+          <p><strong>Role:</strong> <span id="akun-role">-</span></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="dialogGantiPassword(false)" class="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center space-x-2 shadow transition">
+            <i class="fa-solid fa-key"></i><span>Ganti Password</span>
+          </button>
+          <button onclick="doLogout()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold flex items-center space-x-2 shadow transition">
+            <i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MANAJEMEN PENGGUNA (ADMIN) -->
+      <div class="admin-only max-w-4xl mx-auto bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
+            <i class="fa-solid fa-users-gear text-emerald-600"></i><span>Manajemen Pengguna</span>
+          </h2>
+          <button onclick="dialogTambahUser()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center space-x-2 shadow transition">
+            <i class="fa-solid fa-user-plus"></i><span>Tambah Pengguna</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wide">
+              <tr>
+                <th class="px-3 py-2">Username</th>
+                <th class="px-3 py-2">Nama</th>
+                <th class="px-3 py-2">Role</th>
+                <th class="px-3 py-2">Status</th>
+                <th class="px-3 py-2">Login Terakhir</th>
+                <th class="px-3 py-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-users" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-400">Role <strong>admin</strong>: semua fitur, termasuk hapus arsip dan kelola pengguna. Role <strong>petugas</strong>: melihat, mencari, dan menambah arsip.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL: TAMBAH SURAT MASUK ================= -->
+  <div id="modal-sm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100">
+      <div class="px-6 py-4 bg-blue-600 text-white rounded-t-2xl flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center space-x-2">
+          <i class="fa-solid fa-inbox"></i>
+          <span id="modal-sm-title">Form Arsip Surat Masuk</span>
+        </h3>
+        <button onclick="closeModal('modal-sm')" class="text-white/80 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-surat-masuk" onsubmit="submitSuratMasuk(event)" class="p-6 space-y-4 text-sm">
+        <input type="hidden" name="editId" value="">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nomor Agenda</label>
+            <input type="text" name="noAgenda" required placeholder="Contoh: 001/SM/PRG/2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Sifat Surat</label>
+            <select name="sifat" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="Biasa">Biasa</option>
+              <option value="Penting">Penting</option>
+              <option value="Segera / Mendesak">Segera / Mendesak</option>
+              <option value="Rahasia">Rahasia</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nomor Surat Asli</label>
+          <input type="text" name="noSurat" required placeholder="Contoh: 005/123/Bappeda/2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Asal / Instansi Pengirim</label>
+          <input type="text" name="pengirim" required placeholder="Contoh: BPKAD / Bappedalitbang Kota Samarinda" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Surat</label>
+            <input type="date" name="tglSurat" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Diterima</label>
+            <input type="date" name="tglDiterima" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Perihal / Ringkasan Isi</label>
+          <textarea name="perihal" rows="2" required placeholder="Masukkan pokok isi surat..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label id="label-file-sm" class="block text-xs font-bold text-slate-600 mb-1">Unggah Berkas PDF (Wajib)</label>
+          <input type="file" id="file-sm" accept="application/pdf" required class="w-full border border-slate-300 rounded-xl p-2 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+          <p id="current-file-sm" class="hidden text-[11px] text-blue-700 font-medium mt-1"></p>
+          <p class="text-[11px] text-slate-400 mt-1">*Format PDF, maksimal 10MB.</p>
+        </div>
+
+        <div class="flex items-center justify-end space-x-2 pt-4 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-sm')" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-xs">Batal</button>
+          <button type="submit" id="btn-submit-sm" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs flex items-center space-x-2 shadow">
+            <span>Simpan & Upload</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAMBAH SURAT KELUAR ================= -->
+  <div id="modal-sk" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100">
+      <div class="px-6 py-4 bg-red-600 text-white rounded-t-2xl flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center space-x-2">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span id="modal-sk-title">Form Arsip Surat Keluar</span>
+        </h3>
+        <button onclick="closeModal('modal-sk')" class="text-white/80 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-surat-keluar" onsubmit="submitSuratKeluar(event)" class="p-6 space-y-4 text-sm">
+        <input type="hidden" name="editId" value="">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nomor Agenda</label>
+            <input type="text" name="noAgenda" required placeholder="Contoh: 001/SK/PRG/2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Klasifikasi / Kode Surat</label>
+            <input type="text" name="klasifikasi" placeholder="Contoh: 005 / Perencanaan" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nomor Surat Keluar</label>
+          <input type="text" name="noSurat" required placeholder="Contoh: 300/123/Satpol.PP-IV/2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tujuan Surat</label>
+          <input type="text" name="tujuan" required placeholder="Contoh: Walikota Samarinda / BPKAD Kota Samarinda" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Surat</label>
+          <input type="date" name="tglSurat" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Perihal / Ringkasan Isi</label>
+          <textarea name="perihal" rows="2" required placeholder="Masukkan pokok isi surat keluar..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label id="label-file-sk" class="block text-xs font-bold text-slate-600 mb-1">Unggah Berkas PDF (Wajib)</label>
+          <input type="file" id="file-sk" accept="application/pdf" required class="w-full border border-slate-300 rounded-xl p-2 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+          <p id="current-file-sk" class="hidden text-[11px] text-red-700 font-medium mt-1"></p>
+          <p class="text-[11px] text-slate-400 mt-1">*Format PDF yang sudah bertanda tangan / cap dinas.</p>
+        </div>
+
+        <div class="flex items-center justify-end space-x-2 pt-4 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-sk')" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-xs">Batal</button>
+          <button type="submit" id="btn-submit-sk" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-xs flex items-center space-x-2 shadow">
+            <span>Simpan & Upload</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TAMBAH DOKUMEN PROGRAM ================= -->
+  <div id="modal-prg" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100">
+      <div class="px-6 py-4 bg-emerald-700 text-white rounded-t-2xl flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center space-x-2">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span id="modal-prg-title">Form Arsip Dokumen Program</span>
+        </h3>
+        <button onclick="closeModal('modal-prg')" class="text-white/80 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-dokumen-program" onsubmit="submitDokumenProgram(event)" class="p-6 space-y-4 text-sm">
+        <input type="hidden" name="editId" value="">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Dokumen</label>
+            <select name="jenis" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="DPA / RKA">DPA / RKA</option>
+              <option value="Renja (Rencana Kerja)">Renja (Rencana Kerja)</option>
+              <option value="Renstra (Rencana Strategis)">Renstra (Rencana Strategis)</option>
+              <option value="LAKIP / LjKIP">LAKIP / LjKIP</option>
+              <option value="LKPJ & LPPD">LKPJ & LPPD</option>
+              <option value="Laporan Realisasi & Evaluasi">Laporan Realisasi & Evaluasi</option>
+              <option value="SOP & Kebijakan Teknis">SOP & Kebijakan Teknis</option>
+              <option value="Dokumen Lainnya">Dokumen Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tahun Anggaran</label>
+            <input type="number" name="tahun" required value="2026" min="2015" max="2035" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Judul / Nama Lengkap Dokumen</label>
+          <input type="text" name="judul" required placeholder="Contoh: DPA-SKPD Satpol PP Kota Samarinda TA 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan / Catatan Tambahan</label>
+          <textarea name="keterangan" rows="2" placeholder="Contoh: Dokumen penetapan murni / pergeseran anggaran..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label id="label-file-prg" class="block text-xs font-bold text-slate-600 mb-1">Unggah Berkas Dokumen PDF (Wajib)</label>
+          <input type="file" id="file-prg" accept="application/pdf" required class="w-full border border-slate-300 rounded-xl p-2 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+          <p id="current-file-prg" class="hidden text-[11px] text-emerald-700 font-medium mt-1"></p>
+          <p class="text-[11px] text-slate-400 mt-1">*Format PDF, berkas resmi perencanaan/laporan.</p>
+        </div>
+
+        <div class="flex items-center justify-end space-x-2 pt-4 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-prg')" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-50 font-semibold text-xs">Batal</button>
+          <button type="submit" id="btn-submit-prg" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-xs flex items-center space-x-2 shadow">
+            <span>Simpan & Upload</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PDF VIEWER ================= -->
+  <div id="modal-pdf" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex flex-col items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      
+      <!-- PDF Header -->
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center space-x-3 truncate">
+          <i class="fa-solid fa-file-pdf text-red-500 text-lg"></i>
+          <span id="pdf-viewer-title" class="font-bold text-sm truncate">Pratinjau Dokumen PDF</span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <a id="pdf-viewer-download" href="#" target="_blank" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center space-x-1 transition">
+            <i class="fa-solid fa-arrow-down"></i>
+            <span>Buka / Unduh</span>
+          </a>
+          <button onclick="closeModal('modal-pdf')" class="text-slate-400 hover:text-white px-2 py-1 text-lg">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe Viewer -->
+      <div class="flex-1 bg-slate-200 relative">
+        <iframe id="pdf-viewer-frame" class="w-full h-full border-none" src="about:blank"></iframe>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Tanggal sekarang
+    document.addEventListener("DOMContentLoaded", function() {
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('currentDateDisplay').textContent = new Date().toLocaleDateString('id-ID', options);
+      initAuth();
+    });
+
+    // Switch Tab
+    function switchTab(tabId) {
+      const tabs = ['dashboard', 'surat-masuk', 'surat-keluar', 'dokumen-program', 'pencarian', 'pengaturan'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabId) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-white/20', 'text-white', 'font-semibold');
+          btn.classList.remove('hover:bg-white/10', 'text-slate-200');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-white/20', 'text-white', 'font-semibold');
+          btn.classList.add('hover:bg-white/10', 'text-slate-200');
+        }
+      });
+
+      // Lazy load
+      if (tabId === 'dashboard') loadDashboard();
+      if (tabId === 'surat-masuk') loadSuratMasuk();
+      if (tabId === 'surat-keluar') loadSuratKeluar();
+      if (tabId === 'dokumen-program') loadDokumenProgram();
+      if (tabId === 'pengaturan') onOpenPengaturan();
+    }
+
+    // Cache Data Arsip untuk Edit
+    let CACHE_SM = [];
+    let CACHE_SK = [];
+    let CACHE_PRG = [];
+
+    function setSelectValueSafe(selectEl, val) {
+      if (!selectEl) return;
+      const v = String(val == null ? '' : val);
+      const exists = Array.from(selectEl.options).some(o => o.value === v);
+      if (!exists && v) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = v;
+    }
+
+    // Modal Helpers
+    function openModalSuratMasuk() {
+      const form = document.getElementById('form-surat-masuk');
+      form.reset();
+      form.editId.value = '';
+      document.getElementById('modal-sm-title').textContent = 'Form Arsip Surat Masuk';
+      document.getElementById('label-file-sm').textContent = 'Unggah Berkas PDF (Wajib)';
+      document.getElementById('file-sm').required = true;
+      const cur = document.getElementById('current-file-sm');
+      cur.textContent = '';
+      cur.classList.add('hidden');
+      document.getElementById('btn-submit-sm').innerHTML = '<span>Simpan & Upload</span>';
+      document.getElementById('modal-sm').classList.remove('hidden');
+    }
+
+    function openEditSuratMasuk(id) {
+      const item = CACHE_SM.find(x => String(x.id) === String(id));
+      if (!item) return;
+      const form = document.getElementById('form-surat-masuk');
+      form.reset();
+      form.editId.value = item.id;
+      form.noAgenda.value = item.noAgenda || '';
+      setSelectValueSafe(form.sifat, item.sifat || 'Biasa');
+      form.noSurat.value = item.noSurat || '';
+      form.pengirim.value = item.pengirim || '';
+      form.tglSurat.value = item.rawTglSurat || '';
+      form.tglDiterima.value = item.rawTglDiterima || '';
+      form.perihal.value = item.perihal || '';
+
+      document.getElementById('modal-sm-title').textContent = 'Edit Arsip Surat Masuk';
+      document.getElementById('label-file-sm').textContent = 'Ganti Berkas PDF (Opsional)';
+      document.getElementById('file-sm').required = false;
+      const cur = document.getElementById('current-file-sm');
+      cur.textContent = 'Berkas saat ini: ' + (item.fileName || (item.fileUrl ? 'Tersimpan di Drive' : 'Belum ada berkas'));
+      cur.classList.remove('hidden');
+      document.getElementById('btn-submit-sm').innerHTML = '<span>Simpan Perubahan</span>';
+      document.getElementById('modal-sm').classList.remove('hidden');
+    }
+
+    function openModalSuratKeluar() {
+      const form = document.getElementById('form-surat-keluar');
+      form.reset();
+      form.editId.value = '';
+      document.getElementById('modal-sk-title').textContent = 'Form Arsip Surat Keluar';
+      document.getElementById('label-file-sk').textContent = 'Unggah Berkas PDF (Wajib)';
+      document.getElementById('file-sk').required = true;
+      const cur = document.getElementById('current-file-sk');
+      cur.textContent = '';
+      cur.classList.add('hidden');
+      document.getElementById('btn-submit-sk').innerHTML = '<span>Simpan & Upload</span>';
+      document.getElementById('modal-sk').classList.remove('hidden');
+    }
+
+    function openEditSuratKeluar(id) {
+      const item = CACHE_SK.find(x => String(x.id) === String(id));
+      if (!item) return;
+      const form = document.getElementById('form-surat-keluar');
+      form.reset();
+      form.editId.value = item.id;
+      form.noAgenda.value = item.noAgenda || '';
+      form.klasifikasi.value = item.klasifikasi || '';
+      form.noSurat.value = item.noSurat || '';
+      form.tujuan.value = item.tujuan || '';
+      form.tglSurat.value = item.rawTglSurat || '';
+      form.perihal.value = item.perihal || '';
+
+      document.getElementById('modal-sk-title').textContent = 'Edit Arsip Surat Keluar';
+      document.getElementById('label-file-sk').textContent = 'Ganti Berkas PDF (Opsional)';
+      document.getElementById('file-sk').required = false;
+      const cur = document.getElementById('current-file-sk');
+      cur.textContent = 'Berkas saat ini: ' + (item.fileName || (item.fileUrl ? 'Tersimpan di Drive' : 'Belum ada berkas'));
+      cur.classList.remove('hidden');
+      document.getElementById('btn-submit-sk').innerHTML = '<span>Simpan Perubahan</span>';
+      document.getElementById('modal-sk').classList.remove('hidden');
+    }
+
+    function openModalDokumenProgram() {
+      const form = document.getElementById('form-dokumen-program');
+      form.reset();
+      form.editId.value = '';
+      document.getElementById('modal-prg-title').textContent = 'Form Arsip Dokumen Program';
+      document.getElementById('label-file-prg').textContent = 'Unggah Berkas Dokumen PDF (Wajib)';
+      document.getElementById('file-prg').required = true;
+      const cur = document.getElementById('current-file-prg');
+      cur.textContent = '';
+      cur.classList.add('hidden');
+      document.getElementById('btn-submit-prg').innerHTML = '<span>Simpan & Upload</span>';
+      document.getElementById('modal-prg').classList.remove('hidden');
+    }
+
+    function openEditDokumenProgram(id) {
+      const item = CACHE_PRG.find(x => String(x.id) === String(id));
+      if (!item) return;
+      const form = document.getElementById('form-dokumen-program');
+      form.reset();
+      form.editId.value = item.id;
+      setSelectValueSafe(form.jenis, item.jenis || 'Dokumen Lainnya');
+      form.tahun.value = item.tahun || new Date().getFullYear();
+      form.judul.value = item.judul || '';
+      form.keterangan.value = item.keterangan || '';
+
+      document.getElementById('modal-prg-title').textContent = 'Edit Arsip Dokumen Program';
+      document.getElementById('label-file-prg').textContent = 'Ganti Berkas Dokumen PDF (Opsional)';
+      document.getElementById('file-prg').required = false;
+      const cur = document.getElementById('current-file-prg');
+      cur.textContent = 'Berkas saat ini: ' + (item.fileName || (item.fileUrl ? 'Tersimpan di Drive' : 'Belum ada berkas'));
+      cur.classList.remove('hidden');
+      document.getElementById('btn-submit-prg').innerHTML = '<span>Simpan Perubahan</span>';
+      document.getElementById('modal-prg').classList.remove('hidden');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // PDF Preview Modal
+    function viewPdf(url, title) {
+      if (!url || url === '#' || url === '') {
+        Swal.fire('Info', 'Berkas PDF tidak tersedia.', 'info');
+        return;
+      }
+      document.getElementById('pdf-viewer-title').textContent = title || 'Pratinjau Dokumen PDF';
+      document.getElementById('pdf-viewer-download').href = url;
+      document.getElementById('pdf-viewer-frame').src = url;
+      document.getElementById('modal-pdf').classList.remove('hidden');
+    }
+
+    // Convert File to Base64
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+      });
+    }
+
+    // Filter Table Search
+    function filterTable(tableId, query) {
+      const q = String(query || '').toLowerCase();
+      const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+      rows.forEach(r => {
+        const text = (r.innerText || '').toLowerCase();
+        r.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    // ================= DATA LOADING FUNCTIONS =================
+
+    function loadDashboard() {
+      if (typeof google === 'undefined' || !google.script) {
+        // Dummy data for testing UI directly in browser
+        setDashboardData({
+          totalMasuk: 12,
+          totalKeluar: 8,
+          totalProgram: 5,
+          totalArsip: 25,
+          recent: [
+            { kategori: 'Dokumen Program', badge: 'bg-emerald-100 text-emerald-800', nomor: 'TA 2026', perihal: 'DPA-SKPD Satpol PP Kota Samarinda Murni', tanggal: '19 November 2026', fileUrl: '#' },
+            { kategori: 'Surat Masuk', badge: 'bg-blue-100 text-blue-800', nomor: '005/234/Bappeda', perihal: 'Undangan Rapat Koordinasi Penyusunan Renja 2027', tanggal: '18 November 2026', fileUrl: '#' }
+          ]
+        });
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(setDashboardData)
+        .withFailureHandler(err => { if (authFail(err)) return; console.error(err); })
+        .getDashboardStats(AUTH.token);
+    }
+
+    function setDashboardData(data) {
+      document.getElementById('stat-masuk').textContent = data.totalMasuk || 0;
+      document.getElementById('stat-keluar').textContent = data.totalKeluar || 0;
+      document.getElementById('stat-program').textContent = data.totalProgram || 0;
+      document.getElementById('stat-total').textContent = data.totalArsip || 0;
+
+      const container = document.getElementById('recent-activities-list');
+      if (!data.recent || data.recent.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-slate-400 text-sm">Belum ada aktivitas arsip terbaru.</div>';
+        return;
+      }
+
+      let html = '';
+      data.recent.forEach(item => {
+        html += `
+          <div class="p-4 flex items-center justify-between hover:bg-slate-50 transition">
+            <div class="flex items-start space-x-3">
+              <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 mt-0.5">
+                <i class="fa-solid fa-file-pdf text-red-500"></i>
+              </div>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${item.badge}">${item.kategori}</span>
+                  <span class="text-xs font-semibold text-slate-700">${item.nomor}</span>
+                </div>
+                <p class="text-sm font-bold text-slate-800 mt-0.5">${item.perihal}</p>
+                <span class="text-xs text-slate-400">${item.tanggal}</span>
+              </div>
+            </div>
+            <div>
+              <button onclick="viewPdf('${item.fileUrl}', '${item.perihal}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1 transition">
+                <i class="fa-solid fa-eye text-emerald-600"></i>
+                <span>Lihat</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    // Load Surat Masuk
+    function loadSuratMasuk() {
+      const tbody = document.getElementById('tbody-sm');
+      tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-blue-600 mb-2"></i><p>Memuat data...</p></td></tr>`;
+
+      if (typeof google === 'undefined' || !google.script) return;
+
+      google.script.run
+        .withSuccessHandler(list => {
+          CACHE_SM = list || [];
+          if (!CACHE_SM.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada arsip surat masuk.</td></tr>`;
+            return;
+          }
+          let html = '';
+          CACHE_SM.forEach(item => {
+            html += `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="p-4 font-mono text-xs font-bold text-blue-700">${escHtml(item.noAgenda)}</td>
+                <td class="p-4">
+                  <div class="font-bold text-slate-800">${escHtml(item.noSurat)}</div>
+                  <div class="text-xs text-slate-500">Tgl Surat: ${escHtml(item.tglSurat)}</div>
+                </td>
+                <td class="p-4 font-medium text-slate-700">${escHtml(item.pengirim)}</td>
+                <td class="p-4 text-slate-600 max-w-xs truncate" title="${escHtml(item.perihal)}">${escHtml(item.perihal)}</td>
+                <td class="p-4"><span class="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700">${escHtml(item.sifat)}</span></td>
+                <td class="p-4 text-center">
+                  <button data-url="${escHtml(item.fileUrl || '')}" data-title="${escHtml(item.noSurat || '')}" onclick="viewPdf(this.dataset.url, this.dataset.title)" class="px-3 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-bold inline-flex items-center space-x-1 transition">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>PDF</span>
+                  </button>
+                </td>
+                <td class="p-4 text-center">
+                  <div class="inline-flex items-center space-x-3">
+                    <button data-id="${escHtml(item.id)}" onclick="openEditSuratMasuk(this.dataset.id)" class="text-blue-600 hover:text-blue-800 text-sm" title="Edit">
+                      <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button data-id="${escHtml(item.id)}" data-file-id="${escHtml(item.fileId || '')}" onclick="hapusArsip('Surat Masuk', this.dataset.id, this.dataset.fileId)" class="admin-only text-red-500 hover:text-red-700 text-sm" title="Hapus">
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+          tbody.innerHTML = html;
+        })
+        .withFailureHandler(err => {
+          if (authFail(err)) return;
+          tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-500">Gagal memuat: ${err}</td></tr>`;
+        })
+        .getSuratMasukList(AUTH.token);
+    }
+
+    // Load Surat Keluar
+    function loadSuratKeluar() {
+      const tbody = document.getElementById('tbody-sk');
+      tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-red-600 mb-2"></i><p>Memuat data...</p></td></tr>`;
+
+      if (typeof google === 'undefined' || !google.script) return;
+
+      google.script.run
+        .withSuccessHandler(list => {
+          CACHE_SK = list || [];
+          if (!CACHE_SK.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada arsip surat keluar.</td></tr>`;
+            return;
+          }
+          let html = '';
+          CACHE_SK.forEach(item => {
+            html += `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="p-4 font-mono text-xs font-bold text-red-700">${escHtml(item.noAgenda)}</td>
+                <td class="p-4">
+                  <div class="font-bold text-slate-800">${escHtml(item.noSurat)}</div>
+                  <div class="text-xs text-slate-500">Tgl Surat: ${escHtml(item.tglSurat)}</div>
+                </td>
+                <td class="p-4 font-medium text-slate-700">${escHtml(item.tujuan)}</td>
+                <td class="p-4 text-slate-600 max-w-xs truncate" title="${escHtml(item.perihal)}">${escHtml(item.perihal)}</td>
+                <td class="p-4"><span class="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700">${escHtml(item.klasifikasi)}</span></td>
+                <td class="p-4 text-center">
+                  <button data-url="${escHtml(item.fileUrl || '')}" data-title="${escHtml(item.noSurat || '')}" onclick="viewPdf(this.dataset.url, this.dataset.title)" class="px-3 py-1 bg-red-50 text-red-700 hover:bg-red-100 rounded-lg text-xs font-bold inline-flex items-center space-x-1 transition">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>PDF</span>
+                  </button>
+                </td>
+                <td class="p-4 text-center">
+                  <div class="inline-flex items-center space-x-3">
+                    <button data-id="${escHtml(item.id)}" onclick="openEditSuratKeluar(this.dataset.id)" class="text-blue-600 hover:text-blue-800 text-sm" title="Edit">
+                      <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button data-id="${escHtml(item.id)}" data-file-id="${escHtml(item.fileId || '')}" onclick="hapusArsip('Surat Keluar', this.dataset.id, this.dataset.fileId)" class="admin-only text-red-500 hover:text-red-700 text-sm" title="Hapus">
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+          tbody.innerHTML = html;
+        })
+        .withFailureHandler(err => {
+          if (authFail(err)) return;
+          tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-500">Gagal memuat: ${err}</td></tr>`;
+        })
+        .getSuratKeluarList(AUTH.token);
+    }
+
+    // Load Dokumen Program
+    function loadDokumenProgram() {
+      const tbody = document.getElementById('tbody-prg');
+      tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-600 mb-2"></i><p>Memuat data...</p></td></tr>`;
+
+      if (typeof google === 'undefined' || !google.script) return;
+
+      google.script.run
+        .withSuccessHandler(list => {
+          CACHE_PRG = list || [];
+          if (!CACHE_PRG.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada arsip dokumen program.</td></tr>`;
+            return;
+          }
+          let html = '';
+          CACHE_PRG.forEach(item => {
+            html += `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="p-4">
+                  <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-100 text-emerald-800">${escHtml(item.jenis)}</span>
+                </td>
+                <td class="p-4 font-mono font-bold text-slate-700">${escHtml(item.tahun)}</td>
+                <td class="p-4">
+                  <div class="font-bold text-slate-800">${escHtml(item.judul)}</div>
+                </td>
+                <td class="p-4 text-xs text-slate-500 max-w-xs truncate" title="${escHtml(item.keterangan)}">${escHtml(item.keterangan)}</td>
+                <td class="p-4 text-xs text-slate-500">${escHtml(item.waktuUpload)}</td>
+                <td class="p-4 text-center">
+                  <button data-url="${escHtml(item.fileUrl || '')}" data-title="${escHtml(item.judul || '')}" onclick="viewPdf(this.dataset.url, this.dataset.title)" class="px-3 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold inline-flex items-center space-x-1 transition">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>PDF</span>
+                  </button>
+                </td>
+                <td class="p-4 text-center">
+                  <div class="inline-flex items-center space-x-3">
+                    <button data-id="${escHtml(item.id)}" onclick="openEditDokumenProgram(this.dataset.id)" class="text-emerald-700 hover:text-emerald-900 text-sm" title="Edit">
+                      <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button data-id="${escHtml(item.id)}" data-file-id="${escHtml(item.fileId || '')}" onclick="hapusArsip('Dokumen Program', this.dataset.id, this.dataset.fileId)" class="admin-only text-red-500 hover:text-red-700 text-sm" title="Hapus">
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+          tbody.innerHTML = html;
+        })
+        .withFailureHandler(err => {
+          if (authFail(err)) return;
+          tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-500">Gagal memuat: ${err}</td></tr>`;
+        })
+        .getDokumenProgramList(AUTH.token);
+    }
+
+    // ================= FORM SUBMISSION =================
+
+    async function submitSuratMasuk(e) {
+      e.preventDefault();
+      const form = e.target;
+      const editId = (form.editId.value || '').trim();
+      const isEdit = Boolean(editId);
+      const fileInput = document.getElementById('file-sm');
+      if (!isEdit && !fileInput.files.length) {
+        Swal.fire('Peringatan', 'Silakan pilih berkas PDF terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-sm');
+      const idleLabel = isEdit ? 'Simpan Perubahan' : 'Simpan & Upload';
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${isEdit ? 'Menyimpan...' : 'Mengunggah...'}</span>`;
+
+      try {
+        const payload = {
+          id: editId,
+          noAgenda: form.noAgenda.value,
+          sifat: form.sifat.value,
+          noSurat: form.noSurat.value,
+          pengirim: form.pengirim.value,
+          tglSurat: form.tglSurat.value,
+          tglDiterima: form.tglDiterima.value,
+          perihal: form.perihal.value
+        };
+
+        if (fileInput.files.length) {
+          const file = fileInput.files[0];
+          payload.fileName = file.name;
+          payload.fileBase64 = await fileToBase64(file);
+        }
+
+        const runner = google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.innerHTML = `<span>${idleLabel}</span>`;
+            if (res.status === 'success') {
+              Swal.fire('Berhasil!', res.message, 'success');
+              form.reset();
+              closeModal('modal-sm');
+              loadSuratMasuk();
+              loadDashboard();
+            } else {
+              Swal.fire('Gagal!', res.message, 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            if (authFail(err)) return;
+            btn.disabled = false;
+            btn.innerHTML = `<span>${idleLabel}</span>`;
+            Swal.fire('Kesalahan Sistem', err.toString(), 'error');
+          });
+
+        if (isEdit) runner.updateSuratMasuk(AUTH.token, payload);
+        else runner.simpanSuratMasuk(AUTH.token, payload);
+
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span>${idleLabel}</span>`;
+        Swal.fire('Error', 'Gagal memproses file: ' + err.toString(), 'error');
+      }
+    }
+
+    async function submitSuratKeluar(e) {
+      e.preventDefault();
+      const form = e.target;
+      const editId = (form.editId.value || '').trim();
+      const isEdit = Boolean(editId);
+      const fileInput = document.getElementById('file-sk');
+      if (!isEdit && !fileInput.files.length) {
+        Swal.fire('Peringatan', 'Silakan pilih berkas PDF terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-sk');
+      const idleLabel = isEdit ? 'Simpan Perubahan' : 'Simpan & Upload';
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${isEdit ? 'Menyimpan...' : 'Mengunggah...'}</span>`;
+
+      try {
+        const payload = {
+          id: editId,
+          noAgenda: form.noAgenda.value,
+          klasifikasi: form.klasifikasi.value,
+          noSurat: form.noSurat.value,
+          tujuan: form.tujuan.value,
+          tglSurat: form.tglSurat.value,
+          perihal: form.perihal.value
+        };
+
+        if (fileInput.files.length) {
+          const file = fileInput.files[0];
+          payload.fileName = file.name;
+          payload.fileBase64 = await fileToBase64(file);
+        }
+
+        const runner = google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.innerHTML = `<span>${idleLabel}</span>`;
+            if (res.status === 'success') {
+              Swal.fire('Berhasil!', res.message, 'success');
+              form.reset();
+              closeModal('modal-sk');
+              loadSuratKeluar();
+              loadDashboard();
+            } else {
+              Swal.fire('Gagal!', res.message, 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            if (authFail(err)) return;
+            btn.disabled = false;
+            btn.innerHTML = `<span>${idleLabel}</span>`;
+            Swal.fire('Kesalahan Sistem', err.toString(), 'error');
+          });
+
+        if (isEdit) runner.updateSuratKeluar(AUTH.token, payload);
+        else runner.simpanSuratKeluar(AUTH.token, payload);
+
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span>${idleLabel}</span>`;
+        Swal.fire('Error', 'Gagal memproses file: ' + err.toString(), 'error');
+      }
+    }
+
+    async function submitDokumenProgram(e) {
+      e.preventDefault();
+      const form = e.target;
+      const editId = (form.editId.value || '').trim();
+      const isEdit = Boolean(editId);
+      const fileInput = document.getElementById('file-prg');
+      if (!isEdit && !fileInput.files.length) {
+        Swal.fire('Peringatan', 'Silakan pilih berkas PDF terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-prg');
+      const idleLabel = isEdit ? 'Simpan Perubahan' : 'Simpan & Upload';
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>${isEdit ? 'Menyimpan...' : 'Mengunggah...'}</span>`;
+
+      try {
+        const payload = {
+          id: editId,
+          jenis: form.jenis.value,
+          tahun: form.tahun.value,
+          judul: form.judul.value,
+          keterangan: form.keterangan.value
+        };
+
+        if (fileInput.files.length) {
+          const file = fileInput.files[0];
+          payload.fileName = file.name;
+          payload.fileBase64 = await fileToBase64(file);
+        }
+
+        const runner = google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.innerHTML = `<span>${idleLabel}</span>`;
+            if (res.status === 'success') {
+              Swal.fire('Berhasil!', res.message, 'success');
+              form.reset();
+              closeModal('modal-prg');
+              loadDokumenProgram();
+              loadDashboard();
+            } else {
+              Swal.fire('Gagal!', res.message, 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            if (authFail(err)) return;
+            btn.disabled = false;
+            btn.innerHTML = `<span>${idleLabel}</span>`;
+            Swal.fire('Kesalahan Sistem', err.toString(), 'error');
+          });
+
+        if (isEdit) runner.updateDokumenProgram(AUTH.token, payload);
+        else runner.simpanDokumenProgram(AUTH.token, payload);
+
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span>${idleLabel}</span>`;
+        Swal.fire('Error', 'Gagal memproses file: ' + err.toString(), 'error');
+      }
+    }
+
+    // ================= PENCARIAN GLOBAL =================
+
+    function handleGlobalSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('global-search-input').value.trim();
+      if (!q) return;
+
+      const container = document.getElementById('search-results-container');
+      container.innerHTML = `
+        <div class="p-8 text-center text-slate-400">
+          <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-600 mb-2"></i>
+          <p>Mencari arsip terkait "${escHtml(q)}"...</p>
+        </div>
+      `;
+
+      if (typeof google === 'undefined' || !google.script) return;
+
+      google.script.run
+        .withSuccessHandler(results => {
+          if (!results || results.length === 0) {
+            container.innerHTML = `
+              <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center text-slate-400">
+                <i class="fa-solid fa-box-open text-4xl mb-3 text-slate-300"></i>
+                <p class="font-bold text-slate-600">Tidak ada arsip yang cocok</p>
+                <p class="text-xs text-slate-400 mt-1">Coba gunakan kata kunci nomor surat, perihal, atau nama dokumen lainnya.</p>
+              </div>
+            `;
+            return;
+          }
+
+          let html = `
+            <div class="text-xs font-bold text-slate-500 mb-2">
+              Ditemukan ${results.length} arsip yang cocok:
+            </div>
+            <div class="space-y-3">
+          `;
+
+          results.forEach(item => {
+            html += `
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-emerald-300 transition">
+                <div class="space-y-1">
+                  <div class="flex items-center space-x-2">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${escHtml(item.badge)}">${escHtml(item.type)}</span>
+                    <span class="text-xs text-slate-400">${escHtml(item.date)}</span>
+                  </div>
+                  <h4 class="text-base font-bold text-slate-800">${escHtml(item.title)}</h4>
+                  <div class="text-xs font-semibold text-emerald-700">${escHtml(item.subtitle)}</div>
+                  <p class="text-xs text-slate-500 max-w-2xl">${escHtml(item.desc)}</p>
+                </div>
+                <div class="w-full sm:w-auto">
+                  <button data-url="${escHtml(item.fileUrl || '')}" data-title="${escHtml(item.title || '')}" onclick="viewPdf(this.dataset.url, this.dataset.title)" class="w-full sm:w-auto px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-2 shadow transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Buka PDF</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+
+          html += `</div>`;
+          container.innerHTML = html;
+        })
+        .withFailureHandler(err => {
+          if (authFail(err)) return;
+          container.innerHTML = `<div class="p-6 text-center text-red-500">Error: ${escHtml(err)}</div>`;
+        })
+        .globalSearch(AUTH.token, q);
+    }
+
+    // ================= HAPUS ARSIP =================
+
+    function hapusArsip(sheetName, id, fileId) {
+      Swal.fire({
+        title: 'Konfirmasi Hapus',
+        text: 'Apakah Anda yakin ingin menghapus arsip ini? Berkas PDF juga akan dipindahkan ke sampah.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          google.script.run
+            .withSuccessHandler(res => {
+              if (res.status === 'success') {
+                Swal.fire('Terhapus!', res.message, 'success');
+                if (sheetName === 'Surat Masuk') loadSuratMasuk();
+                if (sheetName === 'Surat Keluar') loadSuratKeluar();
+                if (sheetName === 'Dokumen Program') loadDokumenProgram();
+                loadDashboard();
+              } else {
+                Swal.fire('Gagal!', res.message, 'error');
+              }
+            })
+            .withFailureHandler(err => { if (authFail(err)) return; Swal.fire('Error', err.toString(), 'error'); })
+            .deleteArsip(AUTH.token, sheetName, id, fileId);
+        }
+      });
+    }
+
+    // ================= RUN SETUP =================
+
+    function runSetup() {
+      const btn = document.getElementById('btn-setup');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Membuat Database & Folder...</span>`;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Jalankan Inisialisasi Database & Folder Drive</span>`;
+          if (res.status === 'success') {
+            Swal.fire({
+              title: 'Inisialisasi Berhasil!',
+              html: `<p class="text-sm">${res.message}</p><p class="text-xs text-slate-500 mt-2">Folder Google Drive telah siap digunakan.</p>`,
+              icon: 'success'
+            });
+            loadDashboard();
+          } else {
+            Swal.fire('Gagal Inisialisasi', res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => {
+          if (authFail(err)) return;
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>Jalankan Inisialisasi Database & Folder Drive</span>`;
+          Swal.fire('Error', err.toString(), 'error');
+        })
+        .setupDatabaseAndFolders(AUTH.token);
+    }
+
+    // ================= AUTENTIKASI & MANAJEMEN PENGGUNA =================
+
+    const AUTH = { token: null, user: null };
+    let USERS_CACHE = {};
+
+    function hasGas() { return typeof google !== 'undefined' && google.script && google.script.run; }
+    function saveToken(t) { AUTH.token = t; try { sessionStorage.setItem('earsip_token', t); } catch (e) {} }
+    function readToken() { try { return sessionStorage.getItem('earsip_token'); } catch (e) { return AUTH.token; } }
+    function clearAuth() { AUTH.token = null; AUTH.user = null; try { sessionStorage.removeItem('earsip_token'); } catch (e) {} }
+
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showLogin(msg) {
+      document.getElementById('login-overlay').classList.remove('hidden');
+      const err = document.getElementById('login-error');
+      if (msg) { err.textContent = msg; err.classList.remove('hidden'); } else { err.classList.add('hidden'); }
+      document.getElementById('login-password').value = '';
+      document.getElementById('tbody-users').innerHTML = '';
+      document.getElementById('search-results-container').innerHTML = '';
+      setTimeout(() => document.getElementById('login-username').focus(), 50);
+    }
+    function hideLogin() { document.getElementById('login-overlay').classList.add('hidden'); }
+
+    function toggleLoginPwd() {
+      const i = document.getElementById('login-password');
+      const eye = document.getElementById('login-eye');
+      const show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      eye.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    }
+
+    function initAuth() {
+      if (!hasGas()) {
+        // Mode pratinjau lokal (tanpa Apps Script): lewati login hanya untuk melihat tampilan
+        AUTH.token = 'preview';
+        onLoggedIn({ username: 'preview', nama: 'Mode Pratinjau', role: 'admin', wajibGanti: false });
+        return;
+      }
+      const t = readToken();
+      if (!t) { showLogin(); return; }
+      AUTH.token = t;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.status === 'success') onLoggedIn(res.user);
+          else { clearAuth(); showLogin(); }
+        })
+        .withFailureHandler(() => { clearAuth(); showLogin(); })
+        .cekSesi(t);
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login');
+      const err = document.getElementById('login-error');
+      const username = document.getElementById('login-username').value;
+      const password = document.getElementById('login-password').value;
+      err.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Memeriksa...</span>';
+      const reset = () => { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk</span>'; };
+      if (!hasGas()) { reset(); return; }
+      google.script.run
+        .withSuccessHandler(res => {
+          reset();
+          if (res && res.status === 'success') {
+            saveToken(res.token);
+            onLoggedIn(res.user);
+          } else {
+            err.textContent = (res && res.message) || 'Login gagal.';
+            err.classList.remove('hidden');
+          }
+        })
+        .withFailureHandler(ex => {
+          reset();
+          err.textContent = 'Kesalahan sistem: ' + ex;
+          err.classList.remove('hidden');
+        })
+        .login(username, password);
+    }
+
+    function onLoggedIn(user) {
+      AUTH.user = user;
+      applyUser();
+      hideLogin();
+      if (user.wajibGanti) { dialogGantiPassword(true); return; }
+      switchTab('dashboard');
+    }
+
+    function applyUser() {
+      const u = AUTH.user || {};
+      const roleLabel = u.role === 'admin' ? 'Administrator' : 'Petugas';
+      document.getElementById('header-user-name').textContent = u.nama || '-';
+      document.getElementById('header-user-role').textContent = roleLabel;
+      document.getElementById('akun-nama').textContent = u.nama || '-';
+      document.getElementById('akun-username').textContent = u.username || '-';
+      document.getElementById('akun-role').textContent = roleLabel;
+      document.body.classList.toggle('is-admin', u.role === 'admin');
+    }
+
+    function doLogout() {
+      if (hasGas() && AUTH.token) google.script.run.logout(AUTH.token);
+      clearAuth();
+      document.body.classList.remove('is-admin');
+      showLogin();
+    }
+
+    function resetSubmitButtons() {
+      ['btn-submit-sm', 'btn-submit-sk', 'btn-submit-prg'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) { b.disabled = false; b.innerHTML = '<span>Simpan & Upload</span>'; }
+      });
+      const s = document.getElementById('btn-setup');
+      if (s) { s.disabled = false; s.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>Jalankan Inisialisasi Database & Folder Drive</span>'; }
+    }
+
+    // Mengembalikan true jika error sudah ditangani (sesi habis / akses ditolak)
+    function authFail(err) {
+      const msg = String((err && err.message) || err || '');
+      if (msg.indexOf('SESSION_EXPIRED') > -1) {
+        resetSubmitButtons(); Swal.close(); clearAuth();
+        document.body.classList.remove('is-admin');
+        showLogin('Sesi Anda berakhir. Silakan masuk kembali.');
+        return true;
+      }
+      if (msg.indexOf('PASSWORD_CHANGE_REQUIRED') > -1) {
+        resetSubmitButtons(); dialogGantiPassword(true);
+        return true;
+      }
+      if (msg.indexOf('FORBIDDEN') > -1) {
+        resetSubmitButtons();
+        Swal.fire('Akses Ditolak', 'Anda tidak memiliki hak akses untuk tindakan ini.', 'warning');
+        return true;
+      }
+      return false;
+    }
+
+    // Helper pemanggil server untuk fitur pengguna
+    function gsCall(fn, args, onOk) {
+      if (!hasGas()) { Swal.fire('Info', 'Fitur ini hanya berjalan di Google Apps Script.', 'info'); return; }
+      const runner = google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.status === 'success') onOk(res);
+          else Swal.fire('Gagal', (res && res.message) || 'Terjadi kesalahan.', 'error');
+        })
+        .withFailureHandler(err => { if (authFail(err)) return; Swal.fire('Error', String(err), 'error'); });
+      runner[fn].apply(runner, [AUTH.token].concat(args || []));
+    }
+
+    function dialogGantiPassword(force) {
+      Swal.fire({
+        title: force ? 'Ganti Password Wajib' : 'Ganti Password',
+        html: (force ? '<p class="text-xs text-slate-500 mb-2">Demi keamanan, Anda harus mengganti password sementara sebelum melanjutkan.</p>' : '') +
+          '<input id="pw-lama" type="password" class="swal2-input" placeholder="Password lama / sementara" autocomplete="current-password">' +
+          '<input id="pw-baru" type="password" class="swal2-input" placeholder="Password baru (min. 8 karakter)" autocomplete="new-password">' +
+          '<input id="pw-konf" type="password" class="swal2-input" placeholder="Ulangi password baru" autocomplete="new-password">',
+        confirmButtonText: 'Simpan Password',
+        confirmButtonColor: '#15803d',
+        showCancelButton: !force,
+        cancelButtonText: 'Batal',
+        allowOutsideClick: !force,
+        allowEscapeKey: !force,
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+          const lama = document.getElementById('pw-lama').value;
+          const baru = document.getElementById('pw-baru').value;
+          const konf = document.getElementById('pw-konf').value;
+          if (!lama || !baru) { Swal.showValidationMessage('Semua kolom wajib diisi.'); return false; }
+          if (baru.length < 8) { Swal.showValidationMessage('Password baru minimal 8 karakter.'); return false; }
+          if (baru !== konf) { Swal.showValidationMessage('Konfirmasi password tidak sama.'); return false; }
+          if (!hasGas()) { Swal.showValidationMessage('Hanya tersedia di Apps Script.'); return false; }
+          return new Promise(resolve => {
+            google.script.run
+              .withSuccessHandler(res => {
+                if (res && res.status === 'success') resolve(res);
+                else { Swal.showValidationMessage((res && res.message) || 'Gagal mengganti password.'); resolve(false); }
+              })
+              .withFailureHandler(err => {
+                if (String(err).indexOf('SESSION_EXPIRED') > -1) { resolve(false); authFail(err); return; }
+                Swal.showValidationMessage(String(err)); resolve(false);
+              })
+              .ubahPasswordSendiri(AUTH.token, lama, baru);
+          });
+        }
+      }).then(r => {
+        if (r.isConfirmed && r.value) {
+          saveToken(r.value.token);
+          AUTH.user = r.value.user;
+          applyUser();
+          Swal.fire('Berhasil', 'Password berhasil diganti.', 'success');
+          switchTab('dashboard');
+        }
+      });
+    }
+
+    function onOpenPengaturan() {
+      if (AUTH.user && AUTH.user.role === 'admin') loadUsers();
+    }
+
+    function loadUsers() {
+      const tbody = document.getElementById('tbody-users');
+      if (!hasGas()) { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">Mode pratinjau.</td></tr>'; return; }
+      tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400"><i class="fa-solid fa-circle-notch fa-spin"></i> Memuat...</td></tr>';
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || res.status !== 'success') { tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-500">Gagal memuat pengguna.</td></tr>'; return; }
+          USERS_CACHE = {};
+          let html = '';
+          res.users.forEach(u => {
+            USERS_CACHE[u.username] = u;
+            const isMe = AUTH.user && u.username === AUTH.user.username;
+            const roleBadge = u.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800';
+            const stBadge = u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600';
+            html += `
+              <tr class="hover:bg-slate-50">
+                <td class="px-3 py-2 font-semibold text-slate-700">${escHtml(u.username)}${isMe ? ' <span class="text-[10px] text-emerald-600">(Anda)</span>' : ''}</td>
+                <td class="px-3 py-2">${escHtml(u.nama)}${u.wajibGanti ? ' <span class="text-[10px] text-amber-600" title="Belum ganti password sementara">&#9888;</span>' : ''}</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full font-bold ${roleBadge}">${escHtml(u.role)}</span></td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full font-bold ${stBadge}">${escHtml(u.status)}</span></td>
+                <td class="px-3 py-2 text-slate-500">${escHtml(u.loginTerakhir)}</td>
+                <td class="px-3 py-2 text-right space-x-2 whitespace-nowrap">
+                  <button data-u="${escHtml(u.username)}" onclick="dialogEditUser(this.dataset.u)" class="text-blue-600 hover:text-blue-800" title="Ubah"><i class="fa-solid fa-pen"></i></button>
+                  <button data-u="${escHtml(u.username)}" onclick="dialogResetPassword(this.dataset.u)" class="text-amber-600 hover:text-amber-800" title="Reset password"><i class="fa-solid fa-key"></i></button>
+                  ${isMe ? '' : `<button data-u="${escHtml(u.username)}" onclick="dialogHapusUser(this.dataset.u)" class="text-red-500 hover:text-red-700" title="Hapus"><i class="fa-solid fa-trash"></i></button>`}
+                </td>
+              </tr>`;
+          });
+          tbody.innerHTML = html || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada pengguna.</td></tr>';
+        })
+        .withFailureHandler(err => {
+          if (authFail(err)) return;
+          tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-500">Error: ' + escHtml(err) + '</td></tr>';
+        })
+        .getDaftarUser(AUTH.token);
+    }
+
+    function showTempPassword(title, username, pwd) {
+      Swal.fire({
+        title: title,
+        icon: 'success',
+        html: `<p class="text-sm text-slate-600">Username: <strong>${escHtml(username)}</strong></p>
+               <p class="text-sm text-slate-600 mt-2">Password sementara:</p>
+               <div class="mt-1 inline-block px-4 py-2 bg-slate-100 border border-slate-300 rounded-lg font-mono text-lg tracking-wider select-all">${escHtml(pwd)}</div>
+               <p class="text-xs text-red-600 mt-3">Catat sekarang &mdash; password ini tidak akan ditampilkan lagi. Pengguna wajib menggantinya saat login pertama.</p>`,
+        confirmButtonText: 'Sudah dicatat',
+        confirmButtonColor: '#15803d',
+        allowOutsideClick: false
+      });
+    }
+
+    function dialogTambahUser() {
+      Swal.fire({
+        title: 'Tambah Pengguna',
+        html: '<input id="nu-username" class="swal2-input" placeholder="Username (huruf kecil/angka)" autocapitalize="none">' +
+              '<input id="nu-nama" class="swal2-input" placeholder="Nama lengkap">' +
+              '<select id="nu-role" class="swal2-select"><option value="petugas">Petugas</option><option value="admin">Admin</option></select>',
+        showCancelButton: true,
+        confirmButtonText: 'Buat Pengguna',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#15803d',
+        preConfirm: () => {
+          const username = document.getElementById('nu-username').value.trim().toLowerCase();
+          const nama = document.getElementById('nu-nama').value.trim();
+          const role = document.getElementById('nu-role').value;
+          if (!/^[a-z0-9._-]{3,30}$/.test(username)) { Swal.showValidationMessage('Username 3-30 karakter: huruf kecil, angka, titik, strip, underscore.'); return false; }
+          if (!nama) { Swal.showValidationMessage('Nama lengkap wajib diisi.'); return false; }
+          return { username, nama, role };
+        }
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        gsCall('tambahUser', [r.value], res => { loadUsers(); showTempPassword('Pengguna Dibuat', res.username, res.tempPassword); });
+      });
+    }
+
+    function dialogEditUser(username) {
+      const u = USERS_CACHE[username];
+      if (!u) return;
+      const isMe = AUTH.user && u.username === AUTH.user.username;
+      Swal.fire({
+        title: 'Ubah Pengguna: ' + u.username,
+        html: `<input id="eu-nama" class="swal2-input" placeholder="Nama lengkap" value="${escHtml(u.nama)}">
+               <select id="eu-role" class="swal2-select" ${isMe ? 'disabled' : ''}>
+                 <option value="petugas" ${u.role === 'petugas' ? 'selected' : ''}>Petugas</option>
+                 <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+               </select>
+               <select id="eu-status" class="swal2-select" ${isMe ? 'disabled' : ''}>
+                 <option value="Aktif" ${u.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                 <option value="Nonaktif" ${u.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option>
+               </select>`,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#15803d',
+        preConfirm: () => ({
+          nama: document.getElementById('eu-nama').value.trim(),
+          role: document.getElementById('eu-role').value,
+          status: document.getElementById('eu-status').value
+        })
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        gsCall('ubahUser', [username, r.value], res => { loadUsers(); Swal.fire('Berhasil', res.message, 'success'); });
+      });
+    }
+
+    function dialogResetPassword(username) {
+      Swal.fire({
+        title: 'Reset Password?',
+        text: 'Password untuk "' + username + '" akan diganti dengan password sementara baru.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Reset',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#d97706'
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        gsCall('resetPasswordUser', [username], res => { loadUsers(); showTempPassword('Password Direset', res.username, res.tempPassword); });
+      });
+    }
+
+    function dialogHapusUser(username) {
+      Swal.fire({
+        title: 'Hapus Pengguna?',
+        text: 'Akun "' + username + '" akan dihapus permanen.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc2626'
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        gsCall('hapusUser', [username], res => { loadUsers(); Swal.fire('Terhapus', res.message, 'success'); });
+      });
+    }
+  </script>
+</body>
+</html>
