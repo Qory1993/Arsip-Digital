@@ -14,7 +14,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwTOsYoZzMSIcJ64oAsJs_iV82b3UuORjQLT6Jc33xCFCuYlzNKnjwgg7hkfK7Oso8Vzg/exec';
+  function makeRunner(ok, fail) {
+    const base = {
+      withSuccessHandler: f => makeRunner(f, fail),
+      withFailureHandler: f => makeRunner(ok, f)
+    };
+    return new Proxy(base, {
+      get(t, name) {
+        if (name in t) return t[name];
+        return (...args) => {
+          fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ fn: name, args })
+          })
+          .then(r => r.json())
+          .then(j => j.ok ? (ok && ok(j.data)) : (fail && fail(new Error(j.error))))
+          .catch(e => fail && fail(e));
+        };
+      }
+    });
+  }
+  window.google = { script: { run: makeRunner() } };
+</script>
   <script>
     tailwind.config = {
       theme: {
